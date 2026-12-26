@@ -1,37 +1,60 @@
+import type { Student } from "./types";
+import IdCard from "./components/IdCard";
 
-type Student = {
-  name: string;
-  role: string;
-  skills: string[];
-};
-
-const student: Student = {
-  name: "Mahek Mansuri",
-  role: "Frontend Student",
-  skills: ["HTML", "CSS", "JavaScript", "React"],
-};
+const students: Student[] = [
+  {
+    id: "s1",
+    name: "Aisha Khan",
+    rollNumber: "101",
+    validTill: "2027",
+  },
+  {
+    id: "s2",
+    name: "Rohit Verma",
+    rollNumber: "102",
+    validTill: "2027",
+  },
+  {
+    id: "s3",
+    name: "Sara Ali",
+    rollNumber: "103",
+    validTill: "2027",
+  },
+  {
+    id: "s4",
+    name: "Dev Patel",
+    rollNumber: "104",
+    validTill: "2027",
+  },
+  {
+    id: "s5",
+    name: "Meera Nair",
+    rollNumber: "105",
+    validTill: "2027",
+  },
+  {
+    id: "s6",
+    name: "Arjun Shah",
+    rollNumber: "106",
+    validTill: "2027",
+  },
+];
 
 function App() {
   return (
-    <div className="min-h-screen bg-slate-900 p-8 text-slate-100">
-      <div className="mx-auto max-w-sm rounded-2xl bg-slate-800 p-6 shadow-lg">
+    <div className="min-h-screen bg-slate-100 p-6">
+      <h1 className="mb-6 text-center text-3xl font-bold">
+        Student ID Card Gallery
+      </h1>
 
-        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-indigo-500 text-xl font-bold">
-          {student.name.charAt(0).toUpperCase()}
-        </div>
+      <p className="mb-6 text-center text-lg">
+        {students.length} students enrolled
+      </p>
 
-        <h2 className="mt-4 text-2xl font-bold">
-          {student.name}
-        </h2>
-
-        <p className="text-slate-400">
-          {student.role}
-        </p>
-
-        <p className="mt-3 text-sm text-indigo-300">
-          {student.skills.join(" • ")}
-        </p>
-
+      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {students.map((student) => (
+          <IdCard key={student.id} student={student} />
+        ))}
       </div>
     </div>
   );
