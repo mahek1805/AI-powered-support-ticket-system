@@ -1,105 +1,91 @@
+
 import { useState } from "react";
-import LikeButton from "./components/LikeButton";
-import Counter from "./components/Counter";
-import NameSwapper from "./components/NameSwapper";
+
+function FAQCard({
+  question,
+  answer,
+}: {
+  question: string;
+  answer: string;
+}) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div>
+      <button onClick={() => setOpen((o) => !o)}>
+        {question} {open ? "▲" : "▼"}
+      </button>
+
+      {open && <p>{answer}</p>}
+    </div>
+  );
+}
 
 function App() {
   const [count, setCount] = useState(0);
-const [open, setOpen] = useState(false);
-const [openFaq2, setOpenFaq2] = useState(false);
-const [openFaq3, setOpenFaq3] = useState(false);
-function handleReset() {
-  setCount(0);
-}
+
+  function handleReset() {
+    setCount(0);
+  }
+
   return (
-    <div className="min-h-screen bg-slate-100 p-8">
+    <main>
+      <h1>React Week 2 - Events and State</h1>
 
-      <h1 className="text-3xl font-bold text-center mb-8">
-        React useState Practice
-      </h1>
+      <section>
+        <h2>1. Event Object Drill</h2>
 
-      <div className="space-y-8">
+        <button
+          onClick={(event) => {
+            console.log(event);
+            console.log(event.type);
+            console.log(event.clientX, event.clientY);
+          }}
+        >
+          Click Me
+        </button>
+      </section>
 
-        <section>
-          <h2 className="text-xl font-bold mb-3">
-            Like Button
-          </h2>
-          <LikeButton />
-        </section>
+      <section>
+        <h2>2. Functional State Update</h2>
 
-        <section>
-          <h2 className="text-xl font-bold mb-3">
-            Counter
-          </h2>
-          <Counter />
-        </section>
+        <h3>Count: {count}</h3>
 
-        <section>
-          <h2 className="text-xl font-bold mb-3">
-            Name Swapper
-          </h2>
-          <NameSwapper />
-        </section>
-        <section>
-  <h2>Event Object Drill</h2>
+        {/* Functional updates use the latest state.
+            Both updates work, so one click adds 2. */}
+        <button
+          onClick={() => {
+            setCount((c) => c + 1);
+            setCount((c) => c + 1);
+          }}
+        >
+          Add +2
+        </button>
 
-  <button
-    onClick={(event) => {
-      console.log(event.type, event.clientX);
-    }}
-  >
-    Click Me
-  </button>
-</section>
+        <button onClick={handleReset}>
+          Reset Count
+        </button>
+      </section>
 
-<section>
-  <h2>Functional Update Counter</h2>
+      <section>
+        <h2>3. Frequently Asked Questions</h2>
 
-  <h3>Count: {count}</h3>
+        <FAQCard
+          question="What is React?"
+          answer="React is a JavaScript library."
+        />
 
-  <button
-    onClick={() => {
-      setCount((c) => c + 1);
-      setCount((c) => c + 1);
-    }}
-  >
-    Add +2
-  </button>
+        <FAQCard
+          question="What is JSX?"
+          answer="JSX is a syntax extension for JavaScript."
+        />
 
-  <button onClick={() => setCount(0)}>
-    Reset
-  </button>
-</section>
-<section>
-  <h2>Frequently Asked Questions</h2>
-
-  <div>
-    <button onClick={() => setOpen((o) => !o)}>
-      What is React? {open ? "▲" : "▼"}
-    </button>
-
-    {open && <p>React is a JavaScript library.</p>}
-  </div>
-
-  <div>
-    <button onClick={() => setOpenFaq2((o) => !o)}>
-      What is JSX? {openFaq2 ? "▲" : "▼"}
-    </button>
-
-    {openFaq2 && <p>JSX is a syntax extension for JavaScript.</p>}
-  </div>
-
-  <div>
-    <button onClick={() => setOpenFaq3((o) => !o)}>
-      What is useState? {openFaq3 ? "▲" : "▼"}
-    </button>
-
-    {openFaq3 && <p>useState is a React Hook.</p>}
-  </div>
-</section>
-
-      </div>
-    </div>
+        <FAQCard
+          question="What is useState?"
+          answer="useState is a React Hook."
+        />
+      </section>
+    </main>
   );
 }
 
