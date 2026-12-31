@@ -7,7 +7,7 @@ function App() {
   const [people, setPeople] = useState("1");
 
   // Calculate values during render
-  const billNum = parseFloat(bill) || 0;
+  const billNum = Math.max(0, parseFloat(bill) || 0);
   const peopleNum = Math.max(1, parseInt(people) || 1);
 
   const tip = (billNum * tipPercent) / 100;
