@@ -1,157 +1,117 @@
 
 import { useState } from "react";
 
-type Task = {
-  id: string;
-  title: string;
-  done: boolean;
-};
-
 function App() {
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [text, setText] = useState("");
-  const [search, setSearch] = useState("");
+  const [bill, setBill] = useState("");
+  const [tipPercent, setTipPercent] = useState(10);
+  const [people, setPeople] = useState("1");
 
-  // Add a new task without mutating the existing array
-  function addTask() {
-    if (text.trim() === "") return;
+  // Calculate values during render
+  const billNum = parseFloat(bill) || 0;
+  const peopleNum = Math.max(1, parseInt(people) || 1);
 
-    const newTask: Task = {
-      id: crypto.randomUUID(),
-      title: text.trim(),
-      done: false,
-    };
+  const tip = (billNum * tipPercent) / 100;
+  const total = billNum + tip;
+  const perPerson = total / peopleNum;
 
-    setTasks((prevTasks) => [...prevTasks, newTask]);
-    setText("");
-  }
-
-  // Toggle task completion using its stable id
-  function toggleTask(id: string) {
-    setTasks((prevTasks) =>
-      prevTasks.map((task) =>
-        task.id === id
-          ? { ...task, done: !task.done }
-          : task
-      )
-    );
-  }
-
-  // Delete only the selected task
-  function deleteTask(id: string) {
-    setTasks((prevTasks) =>
-      prevTasks.filter((task) => task.id !== id)
-    );
-  }
-
-  const completedTasks = tasks.filter(
-    (task) => task.done
-  ).length;
-
-  const filteredTasks = tasks.filter((task) =>
-    task.title.toLowerCase().includes(search.toLowerCase())
-  );
+  const tipOptions = [5, 10, 15, 20];
 
   return (
-    <main className="min-h-screen bg-slate-100 p-6">
-      <div className="mx-auto max-w-xl rounded-2xl bg-white p-6 shadow-lg">
+    <main className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
+      <div className="w-full max-w-md bg-white rounded-2xl shadow-xl p-8">
 
-        <h1 className="mb-2 text-3xl font-bold text-slate-800">
-          My To-Do List
+        <h1 className="text-3xl font-bold text-center text-slate-800 mb-2">
+          Tip Splitter
         </h1>
 
-        <p className="mb-6 text-slate-500">
-          Organize your daily tasks!
+        <p className="text-center text-slate-500 mb-8">
+          Split your restaurant bill easily!
         </p>
 
-        {/* Add Task */}
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            addTask();
-          }}
-          className="mb-4 flex gap-2"
-        >
-          <input
-            type="text"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="Enter a new task..."
-            className="min-w-0 flex-1 rounded-lg border border-slate-300 p-3 outline-none focus:border-blue-500"
-          />
+        {/* Bill Amount */}
+        <label className="block font-semibold mb-2">
+          Bill Amount (₹)
+        </label>
 
-          <button
-            type="submit"
-            className="rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white hover:bg-blue-700"
-          >
-            Add
-          </button>
-        </form>
-
-        {/* Search Tasks */}
         <input
-          type="text"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search tasks..."
-          className="mb-5 w-full rounded-lg border border-slate-300 p-3 outline-none focus:border-blue-500"
+          type="number"
+          value={bill}
+          onChange={(e) => setBill(e.target.value)}
+          placeholder="Enter bill amount"
+          className="w-full border rounded-lg p-3 mb-6"
         />
 
-        {/* Task List */}
-        <ul className="space-y-3">
-          {filteredTasks.map((task) => (
-            <li
-              key={task.id}
-              className="flex items-center justify-between rounded-lg bg-slate-50 p-3"
+        {/* Tip Percentage */}
+        <label className="block font-semibold mb-3">
+          Select Tip Percentage
+        </label>
+
+        <div className="grid grid-cols-4 gap-2 mb-6">
+          {tipOptions.map((option) => (
+            <button
+              key={option}
+              onClick={() => setTipPercent(option)}
+              className={`py-3 rounded-lg font-semibold ${
+                tipPercent === option
+                  ? "bg-blue-600 text-white"
+                  : "bg-slate-200 text-slate-700"
+              }`}
             >
-              <button
-                type="button"
-                onClick={() => toggleTask(task.id)}
-                className={`flex-1 text-left ${
-                  task.done
-                    ? "line-through text-slate-500"
-                    : "text-slate-800"
-                }`}
-              >
-                {task.done ? "✅ " : "⬜ "}
-                {task.title}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => deleteTask(task.id)}
-                className="ml-3 rounded-md bg-red-500 px-3 py-2 text-white hover:bg-red-600"
-              >
-                Delete
-              </button>
-            </li>
+              {option}%
+            </button>
           ))}
-        </ul>
+        </div>
 
-        {/* Empty State */}
-        {tasks.length === 0 && (
-          <p className="py-6 text-center text-slate-500">
-            No tasks yet – add one!
-          </p>
-        )}
+        {/* Number of People */}
+        <label className="block font-semibold mb-2">
+          Number of People
+        </label>
 
-        {tasks.length > 0 &&
-          filteredTasks.length === 0 && (
-            <p className="py-4 text-center text-slate-500">
-              No matching tasks found.
-            </p>
-          )}
+        <input
+          type="number"
+          min="1"
+          value={people}
+          onChange={(e) => setPeople(e.target.value)}
+          className="w-full border rounded-lg p-3 mb-6"
+        />
 
-        {/* Task Counter */}
-        {tasks.length > 0 && (
-          <div className="mt-6 border-t border-slate-200 pt-4">
-            <p className="text-center font-semibold text-slate-700">
-              {completedTasks} of {tasks.length} done
-            </p>
+        {/* Results */}
+        {billNum > 0 && (
+          <div className="bg-blue-50 rounded-xl p-5 space-y-3">
 
-            <p className="mt-2 text-center text-sm text-slate-500">
-              {tasks.length - completedTasks} tasks remaining
-            </p>
+            <h2 className="text-xl font-bold text-slate-800">
+              Bill Summary
+            </h2>
+
+            <div className="flex justify-between">
+              <span>Bill Amount:</span>
+              <span>₹{billNum.toFixed(2)}</span>
+            </div>
+
+            <div className="flex justify-between">
+              <span>Tip ({tipPercent}%):</span>
+              <span>₹{tip.toFixed(2)}</span>
+            </div>
+
+            <div className="flex justify-between font-semibold">
+              <span>Total Bill:</span>
+              <span>₹{total.toFixed(2)}</span>
+            </div>
+
+            <div className="border-t pt-3">
+              <p className="text-slate-600">
+                {peopleNum} {peopleNum === 1 ? "person" : "people"}
+                {" "}will pay:
+              </p>
+
+              <p className="text-3xl font-bold text-blue-600">
+                ₹{perPerson.toFixed(2)}
+              </p>
+              <p className="text-sm text-slate-500">
+                Per Person
+              </p>
+            </div>
+
           </div>
         )}
 
