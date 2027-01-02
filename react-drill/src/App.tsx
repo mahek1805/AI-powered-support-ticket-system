@@ -1,112 +1,105 @@
 
 import { useEffect, useState } from "react";
 
-// Live Clock Component
-function Clock() {
-  const [now, setNow] = useState(new Date());
+type User = {
+  id: number;
+  name: string;
+  email: string;
+  company: {
+    catchPhrase: string;
+  };
+};
+
+function App() {
+  const [users, setUsers] = useState<User[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    console.log("Clock started");
+    async function loadUsers() {
+      try {
+        const response = await fetch(
+          "https://jsonplaceholder.typicode.com/users"
+        );
 
-    const id = setInterval(() => {
-      setNow(new Date());
-      console.log("Clock tick");
-    }, 1000);
+        if (!response.ok) {
+          throw new Error(`Server said ${response.status}`);
+        }
 
-    // Cleanup function
-    return () => {
-      clearInterval(id);
-      console.log("Clock stopped");
-    };
+        const data = (await response.json()) as User[];
+
+        setUsers(data.slice(0, 8));
+      } catch (err) {
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Could not load users"
+        );
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadUsers();
   }, []);
 
+  if (loading) {
+    return (
+      <main className="min-h-screen bg-slate-100 p-8">
+        <h1 className="text-3xl font-bold text-slate-800">
+          Users
+        </h1>
+        <p className="mt-6 text-slate-600">
+          Loading users...
+        </p>
+      </main>
+    );
+  }
+
+  if (error) {
+    return (
+      <main className="min-h-screen bg-slate-100 p-8">
+        <h1 className="text-3xl font-bold text-slate-800">
+          Users
+        </h1>
+        <p className="mt-6 text-red-600">
+          Error: {error}
+        </p>
+      </main>
+    );
+  }
+
   return (
-    <p className="text-3xl font-bold text-blue-600">
-      {now.toLocaleTimeString()}
-    </p>
-  );
-}
-
-// Main App Component
-function App() {
-  const [text, setText] = useState("");
-  const [showClock, setShowClock] = useState(true);
-
-  // Browser tab title follows input
-  useEffect(() => {
-    document.title =
-      text.trim() === "" ? "React Drill" : text;
-  }, [text]);
-
-  return (
-    <main className="min-h-screen bg-gray-100 p-8">
-      <div className="max-w-xl mx-auto bg-white rounded-xl shadow-lg p-8">
-
-        <h1 className="text-3xl font-bold mb-6 text-center">
-          React useEffect Practice
+    <main className="min-h-screen bg-slate-100 p-8">
+      <div className="mx-auto max-w-5xl">
+        <h1 className="mb-2 text-3xl font-bold text-slate-800">
+          Users List
         </h1>
 
-        {/* Live Clock */}
-        <section className="mb-8">
-          <h2 className="text-xl font-semibold mb-4">
-            1. Live Clock
-          </h2>
+        <p className="mb-6 text-slate-600">
+          {users.length} users loaded
+        </p>
 
-          <button
-            onClick={() => setShowClock(!showClock)}
-            className="bg-blue-600 text-white px-5 py-2 rounded-lg mb-4"
-          >
-            {showClock ? "Hide Clock" : "Show Clock"}
-          </button>
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          {users.map((user) => (
+            <div
+              key={user.id}
+              className="rounded-xl border bg-white p-6 shadow-sm"
+            >
+              <h2 className="mb-2 text-xl font-bold text-slate-800">
+                {user.name}
+              </h2>
 
-          {showClock && <Clock />}
-        </section>
+              <p className="mb-3 text-slate-600">
+                {user.email}
+              </p>
 
-        <hr className="my-6" />
-
-        {/* Title Follower */}
-        <section className="mb-8">
-          <h2 className="text-xl font-semibold mb-4">
-            2. Title Follower
-          </h2>
-
-          <input
-            type="text"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="Type something here..."
-            className="w-full border border-gray-300 rounded-lg p-3"
-          />
-
-          <p className="mt-3 text-gray-600">
-            Browser title:{" "}
-            <strong>
-              {text.trim() === "" ? "React Drill" : text}
-            </strong>
-          </p>
-        </section>
-
-        <hr className="my-6" />
-
-        {/* Dependency Information */}
-        <section>
-          <h2 className="text-xl font-semibold mb-3">
-            3. useEffect Information
-          </h2>
-
-          <ul className="list-disc pl-6 space-y-2 text-gray-700">
-            <li>
-              Empty dependency array [] runs once after mounting.
-            </li>
-            <li>
-              [text] runs when text changes.
-            </li>
-            <li>
-              Cleanup stops the interval when Clock unmounts.
-            </li>
-          </ul>
-        </section>
-
+              <p className="text-sm text-slate-500">
+                {user.company.catchPhrase}
+              </p>
+            </div>
+          ))}
+        </div>
       </div>
     </main>
   );
