@@ -68,7 +68,7 @@ function UserList({
       <p className="py-8 text-center text-slate-500">
         {totalUsers === 0
           ? "No users found on the server."
-          : "No users match your search. Try another name."}
+          : `No users match "${search}". Try another name.`}
       </p>
     );
   }
